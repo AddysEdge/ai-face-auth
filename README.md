@@ -20,6 +20,7 @@ This is a research prototype. It does **not** touch Windows sign-in, and it is n
 ## How it works
 
 ```mermaid
+%%{init: {"flowchart": {"useMaxWidth": false}}}%%
 flowchart TD
     RL{"Rate limiter:<br/>cooling down?"} -->|yes| BLOCK["Refused<br/>(exit code 2)"]
     RL -->|no| CAM["RGB webcam<br/>(OpenCV)"]

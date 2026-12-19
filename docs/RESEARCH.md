@@ -13,7 +13,7 @@ since both can change.
 | Face detector | **YuNet** (`face_detection_yunet_2023mar.onnx`, OpenCV Zoo) | MIT license, tiny (~230KB), actively maintained by OpenCV, ships with a reference-correct wrapper (`cv2.FaceDetectorYN`). |
 | Face embedding | **SFace** (`face_recognition_sface_2021dec.onnx`, OpenCV Zoo) | Apache-2.0 license (commercial-safe), ONNX, maintained by OpenCV, ~99.60% LFW. Avoids InsightFace's non-commercial model-weights restriction. |
 | Landmarks / quality signal | **MediaPipe Face Landmarker** | Apache-2.0, actively maintained by Google, ships blink blendshapes directly (no need for a non-commercial landmark model). |
-| Liveness (primary) | **Active challenge-response** (blink + head-turn, driven by MediaPipe blendshapes/pose) | Deterministic, testable, license-clean, honest about RGB limits — does not depend on a stale pretrained spoof classifier. |
+| Liveness (primary) | **Active challenge-response** (blink + head-turn, driven by MediaPipe blendshapes/pose; head-turn was later made opt-in, see section 3) | Deterministic, testable, license-clean, honest about RGB limits — does not depend on a stale pretrained spoof classifier. |
 | Liveness (optional secondary) | Pluggable passive-CNN backend (architecture compatible with Silent-Face-Anti-Spoofing/MiniFASNet, Apache-2.0) | Real and legitimate, but the reference weights are effectively unmaintained since 2020 — shipped as an optional, clearly-labeled backend, not the default. |
 | Inference runtime | **ONNX Runtime**, CPU execution provider by default | Portable, deterministic, no NVIDIA GPU present on this machine anyway. DirectML EP available as an opt-in for GPU acceleration. |
 | Template protection | **Windows DPAPI** (`CryptProtectData`/`CryptUnprotectData` via `pywin32`) | Concrete, working, Windows-native, reachable from Python today. TPM-backed NCrypt hardening is designed for but deferred (see §11). |
@@ -63,6 +63,12 @@ reimplementing that decode independently risks a subtly-wrong-but-plausible
 implementation. OpenCV's own C++ decode is the model author's reference implementation.
 
 ## 3. Recommended liveness / anti-spoofing approach
+
+> **Update:** this section records the original Phase 1 recommendation. Live testing later
+> found that a stationary photo could pass the head-turn challenge, so the default
+> challenge pool is now **BLINK-only** (`DEFAULT_ENABLED_CHALLENGES` in
+> `src/faceauth/liveness/challenge_response.py`). Head-turn is still implemented, but it
+> is opt-in and not a security boundary. See `docs/THREAT_MODEL.md` section 2.
 
 Two-tier, both real (no placeholders):
 

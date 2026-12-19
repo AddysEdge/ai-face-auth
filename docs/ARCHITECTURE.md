@@ -35,7 +35,7 @@ handles a Windows password.
                       |
                  FaceQualityChecker       (quality/heuristic_quality.py)
                       |
-                 LivenessProvider         (liveness/challenge_response.py - blink/head-turn challenge on
+                 LivenessProvider         (liveness/challenge_response.py - blink challenge, BLINK-only by default, on
                       |                    litert_landmarker.py; optional passive_onnx.py via composite.py)
                  FaceEmbeddingModel       (embedding/sface_embedding.py - SFace, ONNX Runtime)
                       |

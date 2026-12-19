@@ -20,16 +20,20 @@ This is a research prototype. It does **not** touch Windows sign-in, and it is n
 ## How it works
 
 ```mermaid
-flowchart LR
-    RL{"Rate limiter:<br/>cooling down?"} -->|yes| BLOCK["Refused<br/>(exit code 2)"]
-    RL -->|no| CAM["RGB webcam<br/>(OpenCV)"]
-    CAM --> DET["Face detection<br/>YuNet"]
-    DET --> Q["Quality gate"]
-    Q --> LIVE["Liveness: blink challenge<br/>Face Landmarker on LiteRT"]
-    LIVE --> EMB["Embedding<br/>SFace 128-d, ONNX Runtime"]
-    TPL[("Template<br/>DPAPI-encrypted")] --> SIM
-    EMB --> SIM["Cosine similarity<br/>vs. enrolled centroid"]
-    SIM --> DEC{"similarity<br/>≥ 0.363?"}
+flowchart TD
+    RL{{"Rate limiter:<br/>cooling down?"}} -->|yes| BLOCK["Refused<br/>(exit code 2)"]
+    RL -->|no| CAPTURE
+    subgraph CAPTURE ["Capture"]
+        direction LR
+        CAM["RGB webcam<br/>(OpenCV)"] --> DET["Face detection<br/>YuNet"] --> Q["Quality gate"]
+    end
+    CAPTURE --> CHECK
+    subgraph CHECK ["Liveness and matching"]
+        direction LR
+        LIVE["Liveness: blink challenge<br/>Face Landmarker on LiteRT"] --> EMB["Embedding<br/>SFace 128-d, ONNX Runtime"] --> SIM["Cosine similarity<br/>vs. enrolled centroid"]
+        TPL[("Template<br/>DPAPI-encrypted")] --> SIM
+    end
+    CHECK --> DEC{{"similarity<br/>≥ 0.363?"}}
     DEC -->|yes| GRANT["ACCESS GRANTED"]
     DEC -->|no| DENY["ACCESS DENIED"]
 ```

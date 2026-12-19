@@ -21,7 +21,7 @@ This is a research prototype. It does **not** touch Windows sign-in, and it is n
 
 ```mermaid
 flowchart TD
-    RL{"Rate limiter:<br/>cooling down?"} -->|yes| BLOCK["Refused<br/>(exit code 2)"]
+    RL{{"Rate limiter:<br/>cooling down?"}} -->|yes| BLOCK["Refused<br/>(exit code 2)"]
     RL -->|no| CAPTURE
     subgraph CAPTURE ["Capture"]
         direction LR
@@ -33,7 +33,7 @@ flowchart TD
         LIVE["Liveness: blink challenge<br/>Face Landmarker on LiteRT"] --> EMB["Embedding<br/>SFace 128-d, ONNX Runtime"] --> SIM["Cosine similarity<br/>vs. enrolled centroid"]
         TPL[("Template<br/>DPAPI-encrypted")] --> SIM
     end
-    CHECK --> DEC{"similarity<br/>≥ 0.363?"}
+    CHECK --> DEC{{"similarity<br/>≥ 0.363?"}}
     DEC -->|yes| GRANT["ACCESS GRANTED"]
     DEC -->|no| DENY["ACCESS DENIED"]
 ```
